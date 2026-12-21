@@ -1,0 +1,49 @@
+<?php
+
+// License: ISC (phrity/websocket, bundled by OpenReceive; see its LICENSE file).
+
+/**
+ * Copyright (C) 2014-2026 Textalk and contributors.
+ * This file is part of Websocket PHP and is free software under the ISC License.
+ */
+
+namespace OpenReceive\Grav\Vendor\WebSocket\Middleware;
+
+use Stringable;
+use OpenReceive\Grav\Vendor\WebSocket\{
+    Configuration,
+    Connection,
+};
+use OpenReceive\Grav\Vendor\WebSocket\Message\{
+    Ping,
+    Pong,
+    Message
+};
+use OpenReceive\Grav\Vendor\WebSocket\Trait\{
+    ConfigurationTrait,
+    StringableTrait,
+};
+
+/**
+ * WebSocket\Middleware\PingResponder class.
+ * Responds on incoming ping messages.
+ */
+class PingResponder implements ProcessIncomingInterface, Stringable
+{
+    use ConfigurationTrait;
+    use StringableTrait;
+
+    public function __construct()
+    {
+        $this->initConfiguration();
+    }
+
+    public function processIncoming(ProcessStack $stack, Connection $connection): Message
+    {
+        $message = $stack->handleIncoming();
+        if ($message instanceof Ping && $connection->isWritable()) {
+            $connection->send(new Pong($message->getContent()));
+        }
+        return $message;
+    }
+}

@@ -1,0 +1,79 @@
+<?php
+
+// License: MIT (openreceive/openreceive, bundled by OpenReceive; see its LICENSE file).
+
+declare(strict_types=1);
+
+namespace OpenReceive\Grav\Vendor\OpenReceive\Http;
+
+use OpenReceive\Grav\Vendor\Psr\Http\Client\ClientExceptionInterface;
+use OpenReceive\Grav\Vendor\Psr\Http\Client\ClientInterface;
+use OpenReceive\Grav\Vendor\Psr\Http\Client\NetworkExceptionInterface;
+use OpenReceive\Grav\Vendor\Psr\Http\Message\RequestFactoryInterface;
+use OpenReceive\Grav\Vendor\Psr\Http\Message\RequestInterface;
+use OpenReceive\Grav\Vendor\Psr\Http\Message\ResponseInterface;
+use OpenReceive\Grav\Vendor\Psr\Http\Message\StreamFactoryInterface;
+
+/**
+ * HttpTransport over any PSR-18 client plus PSR-17 factories (Guzzle, Symfony HttpClient, …).
+ *
+ * PSR-18 has no per-request options, so the request's timeout (or
+ * StreamTransport's 10 s default) reaches the two clients the framework
+ * bindings use through their own APIs: Guzzle's `send()` options and Symfony
+ * HttpClient's `withOptions()`. Any other client must carry its own timeouts,
+ * or a slow price feed or swap provider holds the worker for as long as the
+ * peer does.
+ */
+final class Psr18Transport implements HttpTransport
+{
+    public function __construct(
+        private readonly ClientInterface $client,
+        private readonly RequestFactoryInterface $requests,
+        private readonly StreamFactoryInterface $streams,
+    ) {
+    }
+
+    public function request(string $method, string $url, array $headers = [], ?string $body = null, ?int $timeoutMs = null): array
+    {
+        $request = $this->requests->createRequest(strtoupper($method), $url);
+        foreach ($headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
+        if ($body !== null) {
+            $request = $request->withBody($this->streams->createStream($body));
+        }
+        try {
+            $response = $this->send($request, ($timeoutMs ?? StreamTransport::DEFAULT_TIMEOUT_MS) / 1000);
+        } catch (NetworkExceptionInterface $e) {
+            $timedOut = str_contains(strtolower($e->getMessage()), 'timed out') || str_contains(strtolower($e->getMessage()), 'timeout');
+            throw new TransportException($e->getMessage(), $timedOut, $e);
+        } catch (ClientExceptionInterface $e) {
+            $timedOut = str_contains(strtolower($e->getMessage()), 'timed out') || str_contains(strtolower($e->getMessage()), 'timeout');
+            throw new TransportException($e->getMessage(), $timedOut, $e);
+        }
+        $responseHeaders = [];
+        foreach (array_keys($response->getHeaders()) as $name) {
+            $responseHeaders[strtolower((string) $name)] = $response->getHeaderLine((string) $name);
+        }
+        return ['status' => $response->getStatusCode(), 'body' => (string) $response->getBody(), 'headers' => $responseHeaders];
+    }
+
+    /** The request through the client, bounded by `$seconds` in total wherever the client takes a per-request timeout. */
+    private function send(RequestInterface $request, float $seconds): ResponseInterface
+    {
+        $client = $this->client;
+        if ($client instanceof \OpenReceive\Grav\Vendor\GuzzleHttp\ClientInterface) {
+            // A non-2xx status is an answer here, never an exception.
+            return $client->send($request, ['timeout' => $seconds, 'connect_timeout' => $seconds, 'http_errors' => false]);
+        }
+        // Symfony HttpClient is no dependency of this package: matched by name (the class is final).
+        if ($client::class === 'Symfony\Component\HttpClient\Psr18Client' && method_exists($client, 'withOptions')) {
+            // `timeout` is Symfony's idle timeout; `max_duration` bounds the whole exchange.
+            $bounded = $client->withOptions(['timeout' => $seconds, 'max_duration' => $seconds]);
+            if ($bounded instanceof ClientInterface) {
+                $client = $bounded;
+            }
+        }
+        return $client->sendRequest($request);
+    }
+}
