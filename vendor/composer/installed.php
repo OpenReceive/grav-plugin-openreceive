@@ -6,7 +6,7 @@
     'name' => 'openreceive/grav',
     'pretty_version' => 'dev-master',
     'version' => 'dev-master',
-    'reference' => 'fb0275e9f429d3f4ed526c35f314d0ef43e87ec7',
+    'reference' => '604eb973585302521f8e3f2f8fa466bbbd8bd374',
     'type' => 'project',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
@@ -126,9 +126,9 @@
     ),
     'openreceive/openreceive' => 
     array (
-      'pretty_version' => '0.6.14',
-      'version' => '0.6.14.0',
-      'reference' => '83064341fe66430db1a8bce4c780f4706c2575bc',
+      'pretty_version' => '0.6.15',
+      'version' => '0.6.15.0',
+      'reference' => '277137d31e79eb6a6fef019c485c266b670f5991',
       'type' => 'library',
       'install_path' => __DIR__ . '/../openreceive/openreceive',
       'aliases' => 
@@ -246,9 +246,9 @@
     ),
     'phrity/websocket' => 
     array (
-      'pretty_version' => '4.1.0',
-      'version' => '4.1.0.0',
-      'reference' => '24b0b4b97b9d7b0e5f0852908ba077a8acbdbd79',
+      'pretty_version' => '4.1.1',
+      'version' => '4.1.1.0',
+      'reference' => 'f0d6589f282803212acb757db0c89b71f8c8d5cc',
       'type' => 'library',
       'install_path' => __DIR__ . '/../phrity/websocket',
       'aliases' => 
