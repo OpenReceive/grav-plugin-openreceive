@@ -12,5 +12,5 @@ namespace OpenReceive\Grav\Vendor\OpenReceive;
  */
 final class Version
 {
-    public const VERSION = '0.6.15';
+    public const VERSION = '0.6.16';
 }
