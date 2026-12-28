@@ -6,7 +6,7 @@
 
 namespace OpenReceive\Grav\Vendor\Composer\Autoload;
 
-class ComposerStaticInit040c5aa626581aff4a6643c87ea477ab
+class ComposerStaticInitfbed768b831a75eb10e4ebfc060f8eb0
 {
     public static $files = array (
         '98ed35dd165e4193406554427e7c3804' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -600,9 +600,9 @@ class ComposerStaticInit040c5aa626581aff4a6643c87ea477ab
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit040c5aa626581aff4a6643c87ea477ab::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit040c5aa626581aff4a6643c87ea477ab::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit040c5aa626581aff4a6643c87ea477ab::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitfbed768b831a75eb10e4ebfc060f8eb0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitfbed768b831a75eb10e4ebfc060f8eb0::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitfbed768b831a75eb10e4ebfc060f8eb0::$classMap;
 
         }, null, ClassLoader::class);
     }
