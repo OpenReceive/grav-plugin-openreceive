@@ -6,7 +6,7 @@
     'name' => 'openreceive/grav',
     'pretty_version' => 'dev-master',
     'version' => 'dev-master',
-    'reference' => '62c7a2720fe33ff2178bc98b06478a0fc476387d',
+    'reference' => 'dadb20410561889d667f2591af2724e06952d0cc',
     'type' => 'project',
     'install_path' => __DIR__ . '/../',
     'aliases' => 
@@ -126,9 +126,9 @@
     ),
     'openreceive/openreceive' => 
     array (
-      'pretty_version' => '0.6.19',
-      'version' => '0.6.19.0',
-      'reference' => 'cacfdc1af2e3024953394535ae785ea16e71f7f2',
+      'pretty_version' => '0.6.20',
+      'version' => '0.6.20.0',
+      'reference' => '62e67d8013ca4c00e1df3a8bb7ea088ce7ce17fc',
       'type' => 'library',
       'install_path' => __DIR__ . '/../openreceive/openreceive',
       'aliases' => 

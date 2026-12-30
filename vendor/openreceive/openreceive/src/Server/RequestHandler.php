@@ -17,6 +17,7 @@ use OpenReceive\Grav\Vendor\OpenReceive\Server\Errors\PayloadTooLargeError;
 use OpenReceive\Grav\Vendor\OpenReceive\Server\Errors\RateLimitedError;
 use OpenReceive\Grav\Vendor\OpenReceive\Server\Errors\UnsupportedMediaTypeError;
 use OpenReceive\Grav\Vendor\OpenReceive\Server\Errors\ValidationError;
+use OpenReceive\Grav\Vendor\OpenReceive\Server\Errors\WalletFailureError;
 use OpenReceive\Grav\Vendor\OpenReceive\Support\Records;
 use OpenReceive\Grav\Vendor\Psr\Http\Message\ServerRequestInterface;
 use OpenReceive\Grav\Vendor\Psr\Log\LoggerInterface;
@@ -369,7 +370,15 @@ final class RequestHandler
             $this->reportUnexpectedError($error, $requestId);
             return [500, $this->headers($requestId), ['code' => 'INTERNAL', 'message' => 'Internal server error.', 'request_id' => $requestId]];
         }
-        $body = ['code' => $error->errorCode, 'message' => \OpenReceive\Grav\Vendor\OpenReceive\Nwc\Errors::redactErrorText($error->getMessage()), 'request_id' => $requestId];
+        $message = Errors::redactErrorText($error->getMessage());
+        if ($error instanceof WalletFailureError) {
+            // The wallet's or relay's own words can name a relay or quote the wallet node's
+            // own error line. They go to the server log; the payer reads the fixed sentence
+            // for the code, as from the Go engine.
+            $this->reportWalletFailure($error->errorCode, $message, $requestId);
+            $message = Errors::ERROR_MESSAGES[$error->errorCode];
+        }
+        $body = ['code' => $error->errorCode, 'message' => $message, 'request_id' => $requestId];
         if ($error->retryable !== null) {
             $body['retryable'] = $error->retryable;
         }
@@ -561,6 +570,21 @@ final class RequestHandler
         }
     }
 
+    /** What the wallet or relay said, redacted, for the merchant's log: the payer's response does not carry it. */
+    private function reportWalletFailure(string $code, string $redactedMessage, string $requestId): void
+    {
+        try {
+            $line = "[openreceive] wallet call failed with {$code} (request_id={$requestId}): {$redactedMessage}";
+            if ($this->logger !== null) {
+                $this->logger->warning($line);
+            } else {
+                error_log($line);
+            }
+        } catch (\Throwable) {
+            // Diagnostics never affect the response.
+        }
+    }
+
     /** Class and request id only — never the message, which could quote bodies, NWC URIs, invoices or preimages. */
     private function reportUnexpectedError(\Throwable $error, string $requestId): void
     {
@@ -674,10 +698,15 @@ final class RequestHandler
     }
 
     /** @param array<string, mixed> $body */
-    private function validatedMemo(array $body): mixed
+    private function validatedMemo(array $body): ?string
     {
         $memo = $body['memo'] ?? null;
-        if (is_string($memo) && mb_strlen($memo) > self::MAX_MEMO_LENGTH) {
+        // A memo that is not text is no memo: the host's description is used,
+        // and a number or a list never reaches the wallet as a description.
+        if (!is_string($memo)) {
+            return null;
+        }
+        if (mb_strlen($memo) > self::MAX_MEMO_LENGTH) {
             throw new ValidationError('memo must be ' . self::MAX_MEMO_LENGTH . ' characters or fewer.');
         }
         return $memo;
@@ -696,7 +725,7 @@ final class RequestHandler
     private function mintMemo(array $body, array $resolved): mixed
     {
         $memo = $this->validatedMemo($body);
-        $blank = $memo === null || (is_string($memo) && trim($memo) === '');
+        $blank = $memo === null || trim($memo) === '';
         return $blank ? $this->resolvedDescription($resolved) : $memo;
     }
 
