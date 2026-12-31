@@ -217,6 +217,7 @@ return array(
     'OpenReceive\\Grav\\Vendor\\OpenReceive\\Server\\ReconcileScan' => $vendorDir . '/openreceive/openreceive/src/Server/ReconcileScan.php',
     'OpenReceive\\Grav\\Vendor\\OpenReceive\\Server\\Reconciler' => $vendorDir . '/openreceive/openreceive/src/Server/Reconciler.php',
     'OpenReceive\\Grav\\Vendor\\OpenReceive\\Server\\RequestHandler' => $vendorDir . '/openreceive/openreceive/src/Server/RequestHandler.php',
+    'OpenReceive\\Grav\\Vendor\\OpenReceive\\Server\\ReturnAttempts' => $vendorDir . '/openreceive/openreceive/src/Server/ReturnAttempts.php',
     'OpenReceive\\Grav\\Vendor\\OpenReceive\\Server\\Service' => $vendorDir . '/openreceive/openreceive/src/Server/Service.php',
     'OpenReceive\\Grav\\Vendor\\OpenReceive\\Settlement\\Settlement' => $vendorDir . '/openreceive/openreceive/src/Settlement/Settlement.php',
     'OpenReceive\\Grav\\Vendor\\OpenReceive\\Storage\\AbsenceClosureRepair' => $vendorDir . '/openreceive/openreceive/src/Storage/AbsenceClosureRepair.php',
